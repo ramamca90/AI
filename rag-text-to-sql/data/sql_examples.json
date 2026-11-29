@@ -1,0 +1,32 @@
+[
+  {
+    "question": "List employees hired after 1999",
+    "sql": "SELECT id, first_name, last_name, hire_date FROM employee WHERE hire_date > DATE '1999-12-31' ORDER BY hire_date LIMIT 100",
+    "tables": ["employee"]
+  },
+  {
+    "question": "What is the current job title of employee 10001?",
+    "sql": "SELECT title FROM title WHERE employee_id = 10001 AND to_date = DATE '9999-01-01'",
+    "tables": ["title"]
+  },
+  {
+    "question": "Show the salary history of employee 10001",
+    "sql": "SELECT amount, from_date, to_date FROM salary WHERE employee_id = 10001 ORDER BY from_date",
+    "tables": ["salary"]
+  },
+  {
+    "question": "Which employees currently work in the Sales department?",
+    "sql": "SELECT e.id, e.first_name, e.last_name FROM department_employee de JOIN department d ON d.id = de.department_id JOIN employee e ON e.id = de.employee_id WHERE d.dept_name = 'Sales' AND de.to_date = DATE '9999-01-01' ORDER BY e.last_name LIMIT 100",
+    "tables": ["department_employee", "department", "employee"]
+  },
+  {
+    "question": "How many managers has each department had over time?",
+    "sql": "SELECT d.dept_name, COUNT(*) AS manager_count FROM department_manager dm JOIN department d ON d.id = dm.department_id GROUP BY d.dept_name ORDER BY manager_count DESC",
+    "tables": ["department_manager", "department"]
+  },
+  {
+    "question": "What is the maximum current salary for each job title?",
+    "sql": "SELECT t.title, MAX(s.amount) AS max_salary FROM title t JOIN salary s ON s.employee_id = t.employee_id WHERE t.to_date = DATE '9999-01-01' AND s.to_date = DATE '9999-01-01' GROUP BY t.title ORDER BY max_salary DESC",
+    "tables": ["title", "salary"]
+  }
+]

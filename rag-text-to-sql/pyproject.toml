@@ -1,0 +1,22 @@
+[project]
+name = "rag-text-to-sql"
+version = "0.1.0"
+description = "RAG-based Text-to-SQL assistant (OpenAI + FastAPI + PostgreSQL) with an agentic loop, guardrails and evaluation"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "openai>=1.40",
+    "psycopg[binary]>=3.2",
+    "pydantic-settings>=2.4",
+    "numpy>=1.26",
+    "sqlglot>=25.0",
+]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

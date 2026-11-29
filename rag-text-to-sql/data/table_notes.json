@@ -1,0 +1,8 @@
+{
+  "employee": "Master record of every employee: id, name, gender, birth date and hire date. One row per person.",
+  "department": "Company departments (id like 'd001' and dept_name such as 'Sales', 'Development').",
+  "department_employee": "History of which department an employee belongs to. A row is the CURRENT assignment when to_date = '9999-01-01'.",
+  "department_manager": "History of department managers. The CURRENT manager of a department has to_date = '9999-01-01'.",
+  "salary": "Salary history per employee (amount per year). The CURRENT salary has to_date = '9999-01-01'.",
+  "title": "Job title history per employee (e.g. 'Engineer', 'Senior Staff'). The CURRENT title has to_date = '9999-01-01'."
+}

@@ -1,0 +1,30 @@
+[
+  {
+    "id": "current-records",
+    "text": "Current / currently / active / today / now: history tables (department_employee, department_manager, salary, title) use to_date = '9999-01-01' for the record that is still valid. Always filter on that when the question asks about the present."
+  },
+  {
+    "id": "employee-name",
+    "text": "Employee name / full name / who: use employee.first_name and employee.last_name (full name = first_name || ' ' || last_name). Employees are identified by employee.id, referenced as employee_id in other tables."
+  },
+  {
+    "id": "salary-pay",
+    "text": "Salary, pay, compensation, earnings, wage: salary.amount (yearly amount). Average pay = AVG(salary.amount). Join salary.employee_id = employee.id."
+  },
+  {
+    "id": "headcount",
+    "text": "Headcount, number of staff, how many people work in a department: COUNT of department_employee rows with to_date = '9999-01-01', grouped by department. Join department_employee.department_id = department.id."
+  },
+  {
+    "id": "manager",
+    "text": "Manager, head of department, boss, department lead: department_manager table (employee_id, department_id, from_date, to_date)."
+  },
+  {
+    "id": "job-title",
+    "text": "Role, job title, position, designation: title.title column; title history per employee with from_date/to_date."
+  },
+  {
+    "id": "tenure-hiring",
+    "text": "Hired, joined, start date, tenure, seniority: employee.hire_date. Hiring year = EXTRACT(YEAR FROM hire_date). Age uses employee.birth_date."
+  }
+]

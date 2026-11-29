@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Text-to-SQL Assistant</title>
+<style>
+  :root { --bg:#f7f7f8; --card:#fff; --fg:#1d1d1f; --muted:#6b6b76; --line:#e3e3e8; --accent:#2f6feb; --err:#c0392b; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#141416; --card:#1d1d21; --fg:#ececf1; --muted:#9a9aa6; --line:#2e2e35; --accent:#6ea0ff; --err:#ff7b6b; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.5 system-ui, sans-serif; }
+  main { max-width:960px; margin:0 auto; padding:24px 16px; }
+  h1 { font-size:20px; margin:0 0 4px; } p.sub { color:var(--muted); margin:0 0 16px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; margin-bottom:16px; }
+  textarea { width:100%; min-height:70px; padding:10px; border-radius:8px; border:1px solid var(--line); background:var(--bg); color:var(--fg); font:inherit; }
+  .row { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-top:10px; }
+  button { background:var(--accent); color:#fff; border:0; border-radius:8px; padding:8px 16px; font:inherit; cursor:pointer; }
+  button:disabled { opacity:.6; cursor:wait; }
+  pre { background:var(--bg); padding:10px; border-radius:8px; overflow:auto; white-space:pre-wrap; }
+  .tbl { overflow:auto; max-height:360px; }
+  table { border-collapse:collapse; width:100%; font-size:13px; }
+  th, td { border-bottom:1px solid var(--line); padding:4px 8px; text-align:left; white-space:nowrap; }
+  .muted { color:var(--muted); font-size:13px; } .err { color:var(--err); }
+  ol { padding-left:20px; margin:0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>RAG Text-to-SQL Assistant</h1>
+  <p class="sub">Ask a question about the employees database. API docs: <a href="/docs">/docs</a></p>
+  <div class="card">
+    <textarea id="q">Which department has the highest average current salary?</textarea>
+    <div class="row">
+      <label><input type="radio" name="mode" value="ask" checked> Agent (/ask)</label>
+      <label><input type="radio" name="mode" value="sql"> Single-shot RAG (/sql)</label>
+      <button id="go">Ask</button>
+      <span id="status" class="muted"></span>
+    </div>
+  </div>
+  <div id="out"></div>
+</main>
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (v) => String(v ?? "").replace(/[&<>"]/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function table(cols, rows) {
+  if (!cols || !cols.length) return "";
+  return `<div class="tbl"><table><thead><tr>${cols.map(c=>`<th>${esc(c)}</th>`).join("")}</tr></thead>
+    <tbody>${rows.map(r=>`<tr>${r.map(v=>`<td>${esc(v)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+}
+$("#go").onclick = async () => {
+  const mode = document.querySelector("input[name=mode]:checked").value;
+  $("#go").disabled = true; $("#status").textContent = "Thinking…"; $("#out").innerHTML = "";
+  try {
+    const res = await fetch("/" + mode, { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ question: $("#q").value }) });
+    const d = await res.json();
+    if (!res.ok) { $("#out").innerHTML = `<div class="card err">Blocked / error: ${esc(JSON.stringify(d.detail))}</div>`; return; }
+    let html = "";
+    if (d.answer) html += `<div class="card"><b>Answer</b><p>${esc(d.answer)}</p></div>`;
+    if (d.error) html += `<div class="card err">${esc(d.error)}</div>`;
+    if (d.sql) html += `<div class="card"><b>SQL</b><pre>${esc(d.sql)}</pre>${table(d.columns, d.rows || [])}
+      <p class="muted">${d.row_count ?? 0} rows · ${d.latency_ms} ms${d.masked_columns?.length ? " · masked: " + esc(d.masked_columns.join(", ")) : ""}</p></div>`;
+    html += `<div class="card"><b>Retrieved tables</b><p class="muted">${esc((d.retrieved_tables||[]).join(", "))}</p>`;
+    if (d.steps) html += `<b>Agent steps</b><ol>${d.steps.map(s=>`<li><code>${esc(s.tool)}</code> ${s.ok?"✓":"✗"} <span class="muted">${esc(s.summary)}</span></li>`).join("")}</ol>`;
+    html += `</div>`;
+    $("#out").innerHTML = html;
+  } catch (e) { $("#out").innerHTML = `<div class="card err">${esc(e)}</div>`; }
+  finally { $("#go").disabled = false; $("#status").textContent = ""; }
+};
+</script>
+</body>
+</html>

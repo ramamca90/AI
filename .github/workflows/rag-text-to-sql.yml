@@ -1,0 +1,26 @@
+name: rag-text-to-sql CI
+
+on:
+  push:
+    branches: [main]
+    paths: ["rag-text-to-sql/**", ".github/workflows/rag-text-to-sql.yml"]
+  pull_request:
+    paths: ["rag-text-to-sql/**", ".github/workflows/rag-text-to-sql.yml"]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: rag-text-to-sql
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Install dependencies
+        run: uv sync --python 3.11
+      - name: Offline guardrail tests (no OpenAI key or database needed)
+        run: uv run pytest -q
